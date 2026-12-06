@@ -3,16 +3,18 @@ export interface CollapsibleSectionOptions {
     iconHTML?: string;
     expanded?: boolean;
     count?: number;
+    attentionCount?: number;
     className?: string;
     onToggle?(expanded: boolean): void;
 }
 
-/** Collapsible sidebar section with an optional icon, item count badge, and toggle button. */
+/** Collapsible sidebar section with an optional icon, attention badge, item count, and toggle button. */
 export class CollapsibleSection {
     readonly element = document.createElement('section');
     readonly toggleButton = document.createElement('button');
     readonly body = document.createElement('div');
     private readonly titleEl = document.createElement('span');
+    private readonly attentionEl = document.createElement('span');
     private readonly countEl = document.createElement('span');
     private readonly caretEl = document.createElement('span');
     private isExpanded: boolean;
@@ -31,14 +33,16 @@ export class CollapsibleSection {
         }
         this.titleEl.className = 'workbench-collapsible__title';
         this.titleEl.textContent = options.title;
+        this.attentionEl.className = 'workbench-collapsible__attention';
         this.countEl.className = 'workbench-collapsible__count';
         this.caretEl.className = 'workbench-collapsible__caret';
         this.caretEl.setAttribute('aria-hidden', 'true');
         this.caretEl.textContent = '▾';
-        this.toggleButton.append(this.titleEl, this.countEl, this.caretEl);
+        this.toggleButton.append(this.titleEl, this.attentionEl, this.countEl, this.caretEl);
         this.body.className = 'workbench-collapsible__body';
         this.element.append(this.toggleButton, this.body);
         this.toggleButton.addEventListener('click', () => this.setExpanded(!this.isExpanded, true));
+        this.setAttentionCount(options.attentionCount);
         this.setCount(options.count);
         this.applyState();
     }
@@ -56,6 +60,12 @@ export class CollapsibleSection {
         const visible = typeof count === 'number' && count > 0;
         this.countEl.hidden = !visible;
         this.countEl.textContent = visible ? String(count) : '';
+    }
+
+    setAttentionCount(count?: number): void {
+        const visible = typeof count === 'number' && count > 0;
+        this.attentionEl.hidden = !visible;
+        this.attentionEl.textContent = visible ? String(count) : '';
     }
 
     setTitle(title: string): void {
